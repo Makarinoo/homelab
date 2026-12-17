@@ -36,11 +36,50 @@ De haut en bas :
   téléphone (ntfy).
 - **Détection** : un agent Wazuh sur chaque hyperviseur remonte les connexions SSH, `sudo` et les
   actions Proxmox au SIEM du lab, ainsi qu'un audit CIS Debian 13.
-- **Mots de passe** : Vaultwarden (compatible Bitwarden), joignable uniquement par le VPN, en HTTPS.
 - **DNS filtrant** : AdGuard Home bloque les pubs et les traqueurs pour tous les appareils du VPN, avec
   des requêtes chiffrées vers l'amont (DNS over HTTPS).
 - **Lab isolé** : le réseau du lab ne touche aucune carte physique et passe entièrement par un pare-feu
   OPNsense.
+
+## Services
+
+### `pve` : services permanents
+
+| ID | Service | Rôle |
+|---|---|---|
+| CT 150 | Nextcloud | Cloud personnel, joignable uniquement par le VPN |
+| CT 160 | Tableau de bord des agents | Suivi de mes agents IA et de leurs tâches |
+| CT 170 | Bots Discord | Alertes CTF de mon équipe, veilles d'annonces |
+| CT 180 | Proxmox Backup Server | Sauvegardes nocturnes de tout le cluster, incrémentales et dédupliquées |
+| CT 200 | Jellyfin | Serveur multimédia, transcodage matériel sur l'iGPU Radeon Vega |
+| CT 201 | Radarr, Sonarr, Prowlarr, Bazarr, qBittorrent | Gestion de la médiathèque et des sous-titres |
+| CT 202 | GitLab CE | Forge Git privée, joignable uniquement par le VPN |
+| VM 210 | Sandbox de rétro-ingénierie | Debian isolée (Internet seulement) pour analyser des binaires, allumée à la demande |
+| VM 220 | Poste forensic | Windows 11 et environ 75 outils DFIR sur un réseau isolé, allumé à la demande |
+
+### `pve2` : lab SOC / Active Directory
+
+Dix VM derrière un pare-feu, détaillées dans le dépôt [soc-ad-lab](https://github.com/Makarinoo/soc-ad-lab).
+
+| ID | VM | Rôle |
+|---|---|---|
+| 100 | OPNsense | Pare-feu et passerelle du lab |
+| 110, 111 | DC01, DC02 | Contrôleurs de domaine `ad.lab.internal` |
+| 112 | SRV01 | Autorité de certification d'entreprise (AD CS) |
+| 120 | Wazuh | SIEM |
+| 121 | SENSOR01 | Sonde réseau Suricata et Zeek |
+| 122 | THEHIVE01 | Gestion des incidents (TheHive, Cortex) |
+| 130 | Kali | Machine d'attaque, allumée à la demande |
+| 140, 141 | CLIENT01, CLIENT02 | Postes Windows 11 instrumentés par Sysmon |
+
+### `pve3` : supervision et services légers
+
+| ID | Service | Rôle |
+|---|---|---|
+| CT 300 | Uptime Kuma | Teste chaque minute les nœuds et les services, alerte sur mon téléphone (ntfy) |
+| CT 301 | AdGuard Home | DNS filtrant de tout le VPN (pubs, traqueurs), DNS over HTTPS vers l'amont |
+| CT 302 | Beszel | CPU, RAM, disques et températures des trois nœuds, alertes ntfy |
+| CT 303 | Vaultwarden | Gestionnaire de mots de passe compatible Bitwarden, VPN et HTTPS uniquement |
 
 ## Journal
 
