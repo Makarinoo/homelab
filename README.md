@@ -1,0 +1,55 @@
+# Homelab
+
+Trois mini-PC de récupération dans un rack 10 pouces, réunis en cluster Proxmox. Ils font tourner mes
+services du quotidien et mon [lab SOC / Active Directory](https://github.com/Makarinoo/soc-ad-lab).
+
+> **Par :** Makarin0. Ce dépôt est le journal d'avancement du rack, mis à jour au fil du montage.
+
+![Le rack le 17 décembre 2026](photos/2026-12-17-rack-annote.jpg)
+
+## Le rack aujourd'hui
+
+De haut en bas :
+
+| Emplacement | Matériel | Rôle |
+|---|---|---|
+| Dessus | Box SFR | Routeur, accès Internet |
+| Étagère | Intel NUC7i7BNH (`pve3`) | Troisième voix du quorum |
+| Support mini-PC, en haut | HP EliteDesk 800 G4 Mini (`pve2`) | Lab SOC / AD |
+| Support mini-PC, en bas | HP EliteDesk 705 G4 (`pve`) | Services permanents, sauvegardes |
+| Bas | Libre | Réservé au switch manageable et à l'onduleur |
+
+## Les nœuds
+
+| Nœud | Machine | CPU | RAM | Stockage | Rôle |
+|---|---|---|---|---|---|
+| `pve` (192.168.0.200) | HP EliteDesk 705 G4 DM | Ryzen 5 2400GE, 4 cœurs / 8 threads | 32 Go | NVMe 256 Go + disque dur 500 Go | Services permanents, serveur de sauvegarde |
+| `pve2` (192.168.0.202) | HP EliteDesk 800 G4 Mini | Core i5-8500, 6 cœurs | 64 Go | NVMe 256 Go + NVMe 1 To | Lab SOC / AD (10 VM) |
+| `pve3` (192.168.0.203) | Intel NUC7i7BNH | Core i7-7567U, 2 cœurs / 4 threads | 16 Go | NVMe 500 Go | Troisième voix du quorum, services légers à venir |
+
+- **Cluster `homelab`** : Proxmox VE 9.3.1 sur les trois nœuds. Avec trois voix et un quorum à deux, un
+  nœud peut tomber sans bloquer les deux autres.
+- **Sauvegardes** : Proxmox Backup Server, incrémental et dédupliqué, une tâche chaque nuit.
+- **Accès distant** : VPN maillé (Tailscale), aucun port ouvert sur la box.
+- **Lab isolé** : le réseau du lab ne touche aucune carte physique et passe entièrement par un pare-feu
+  OPNsense.
+
+## Journal
+
+| Date | Étape |
+|---|---|
+| 15/09/2026 | Proxmox VE sur l'EliteDesk 705 G4 et premier lab SOC / AD |
+| 06/11/2026 | Second nœud (EliteDesk 800 G4 Mini, 64 Go), création du cluster `homelab`, lab déplacé dessus, Proxmox Backup Server |
+| 18/11/2026 | SSD NVMe 1 To dans `pve2` pour les disques du lab |
+| 04/12/2026 | Lab étendu à 10 VM : second contrôleur de domaine, PKI, sonde réseau, TheHive |
+| 16/12/2026 | Achat du rack 10 pouces |
+| 17/12/2026 | Troisième nœud (NUC7i7BNH, issu d'un don de matériel décommissionné) : quorum à trois voix. Tout le cluster passe en 9.3.1, un nœud à la fois, sans perdre le quorum. Les trois machines entrent dans le rack |
+
+## Prochaines étapes
+
+- [ ] **Switch manageable** dans le bas du rack, avec VLAN 802.1Q et port miroir, pour relier le réseau
+  du lab entre les nœuds et alimenter la sonde réseau
+- [ ] **Onduleur** USB et NUT, pour éteindre proprement les nœuds en cas de coupure
+- [ ] **Câblage** : câbles courts et souples, rangés
+- [ ] **Copie des sauvegardes** hors du premier nœud (règle 3-2-1)
+- [ ] **Premiers services** sur `pve3`
