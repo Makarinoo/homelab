@@ -80,6 +80,7 @@ Dix VM derrière un pare-feu, détaillées dans le dépôt [soc-ad-lab](https://
 | CT 301 | AdGuard Home | DNS filtrant de tout le VPN (pubs, traqueurs), DNS over HTTPS vers l'amont |
 | CT 302 | Beszel | CPU, RAM, disques et températures des trois nœuds, alertes ntfy |
 | CT 303 | Vaultwarden | Gestionnaire de mots de passe compatible Bitwarden, VPN et HTTPS uniquement |
+| CT 304 | Homepage | Page d'accueil du homelab : une tuile par service, avec des chiffres en direct lus en lecture seule |
 
 ## Journal
 
